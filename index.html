@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Subtitle Arcade: DASH Workspace</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/wavesurfer.js@7/dist/wavesurfer.min.js"></script>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <div class="brand-group">
+      <span class="logo-badge">DASH</span>
+      <span class="project-title">Production Workspace</span>
+      <select class="speed-badge" id="speed-indicator" onchange="setSpeed(parseFloat(this.value))">
+        <option value="0.5">0.50x Speed</option>
+        <option value="1" selected>1.00x Speed</option>
+        <option value="1.5">1.50x Speed</option>
+        <option value="2">2.00x Speed</option>
+      </select>
+    </div>
+    <div class="workspace-modes">
+      <button id="mode-type" class="mode-toggle active" onclick="switchDashView('type')">1. Type File</button>
+      <button id="mode-sync" class="mode-toggle" onclick="switchDashView('sync')">2. Sync Timing</button>
+    </div>
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <button class="export-btn" onclick="toggleWaveform()">Toggle Waveform</button>
+      
+      <div class="dropdown">
+        <button class="export-btn action-btn-primary" onclick="toggleExportMenu()">Export File ▼</button>
+        <div class="dropdown-content" id="export-menu">
+          <div class="dropdown-header">Text Formats (Client-Side)</div>
+          <a href="#" onclick="exportFile('srt')">SubRip (.srt)</a>
+          <a href="#" onclick="exportFile('vtt')">WebVTT (.vtt)</a>
+          <a href="#" onclick="exportFile('txt')">Transcript (.txt)</a>
+          <div class="dropdown-header">Rendered Formats (Requires Backend)</div>
+          <a href="#" class="disabled-export" onclick="triggerToast('Requires FFmpeg Backend')">Scenarist 29.97fps (.scc)</a>
+          <a href="#" class="disabled-export" onclick="triggerToast('Requires MacCaption Backend')">MacCaption (.mcc)</a>
+          <a href="#" class="disabled-export" onclick="triggerToast('Requires XML Encoder')">Timed Text (.ttml)</a>
+          <a href="#" class="disabled-export" onclick="triggerToast('Requires Proprietary Backend')">Cheetah (.cap)</a>
+          <a href="#" class="disabled-export" onclick="triggerToast('Requires Rendering Engine')">Burned in Captions (.mp4)</a>
+        </div>
+      </div>
+
+    </div>
+  </nav>
+
+  <div class="workspace-wrapper">
+    <div id="import-screen" class="entry-shield">
+      <div class="modal-card">
+        <h3>DASH Production Workspace</h3>
+        <p style="color:#a1a1aa; font-size:12px; margin-bottom:20px;">Master Engine Restored.</p>
+        <button class="action-btn-primary" onclick="initializeWorkspace()">Initialize Workstation</button>
+      </div>
+    </div>
+
+    <div id="system-toast" class="toast-notification hidden">Notification</div>
+
+    <div id="page-type-view" class="dash-page-container">
+      <div class="editor-header-label">
+        <b>Drag</b> to highlight groups | <b>Enter</b> to split line | <b>Shift+Enter</b> for internal line-break
+      </div>
+      
+      <div class="cards-scroll-deck" id="type-cards-container">
+          <div id="master-editor-engine" class="editor-bounds">
+             <div id="cards-bg-layer"></div>
+             <div class="text-interactive-zone">
+                 <div id="text-highlighter"></div>
+                 <textarea id="master-textarea" spellcheck="false"></textarea>
+             </div>
+          </div>
+      </div>
+      
+      <div class="type-video-footer-deck adjustable-video-panel" id="type-panel-media">
+        <div class="video-holder-box">
+          <div class="upload-hud-trigger" id="type-upload-hud">
+            <span style="font-size: 13px; color: #a1a1aa;">No Production Media Mounted</span>
+            <button class="picker-btn" onclick="triggerNativeBrowserPicker()">Upload Video</button>
+          </div>
+          <video id="type-core-video" class="blip-on" preload="auto" playsinline></video>
+          <div id="type-caption-overlay" class="subtitle-overlay-text"></div>
+          
+          <div class="arcade-player-controls" id="player-controls">
+            <div class="time-display"><span id="current-time-display">00:00</span></div>
+            <input type="range" id="seek-bar" class="arcade-slider" value="0" step="0.1" min="0" max="100">
+            <div class="time-display"><span id="time-left-display">-00:00</span></div>
+            <div class="volume-group">
+              <button id="mute-btn" class="icon-btn" onclick="toggleMute()">🔊</button>
+              <input type="range" id="volume-bar" class="arcade-slider volume-slider" value="1" step="0.05" min="0" max="1">
+            </div>
+          </div>
+        </div>
+        <div class="resize-handle-bar" onmousedown="initDragResize(event, 'type')"></div>
+      </div>
+    </div>
+
+    <div id="page-sync-view" class="dash-page-container hidden">
+      <div class="sync-media-header-deck adjustable-video-panel" id="sync-panel-media">
+        <div class="video-holder-box">
+          <div class="upload-hud-trigger" id="sync-upload-hud">
+            <span style="font-size: 13px; color: #a1a1aa;">No Production Media Mounted</span>
+            <button class="picker-btn" onclick="triggerNativeBrowserPicker()">Upload Video</button>
+          </div>
+          <div id="sync-caption-overlay" class="subtitle-overlay-text"></div>
+        </div>
+        
+        <div class="timeline-window-frame" id="timeline-scrub-window">
+          <div class="fixed-center-playhead"></div>
+          <div class="timeline-moving-strip" id="moving-strip-rail">
+            <div id="waveform-container" class="hidden"></div>
+          </div>
+        </div>
+        <div class="resize-handle-bar" onmousedown="initDragResize(event, 'sync')"></div>
+      </div>
+      
+      <div class="cards-scroll-deck" id="sync-cards-container"></div>
+    </div>
+  </div>
+
+  <input type="file" id="hidden-media-input" class="native-file-input" accept="video/*" onchange="handleIncomingMediaStream(this)">
+  <script src="app.js"></script>
+</body>
+</html>
