@@ -87,7 +87,7 @@ body, html { margin: 0; padding: 0; width: 100vw; height: 100vh; font-family: -a
     text-align: center; color: #e4e4e7; font-size: 16px; 
     font-family: inherit; line-height: 102px; transform: translateY(-6px); 
 }
-.highlighter-line { height: 102px; white-space: pre; overflow: hidden; }
+.highlighter-line { height: 102px; white-space: pre-wrap; word-wrap: break-word; overflow: hidden; }
 .highlighter-line.limit-exceeded { color: #ef4444; font-weight: bold; }
 
 #master-textarea { 
@@ -95,7 +95,7 @@ body, html { margin: 0; padding: 0; width: 100vw; height: 100vh; font-family: -a
     background: transparent; color: transparent; caret-color: #fff; 
     border: none; outline: none; padding: 0 24px; box-sizing: border-box; 
     text-align: center; font-size: 16px; font-family: inherit; resize: none; 
-    overflow: hidden; white-space: pre; line-height: 102px; transform: translateY(-6px); 
+    overflow: hidden; white-space: pre-wrap; word-wrap: break-word; line-height: 102px; transform: translateY(-6px);
 }
 #master-textarea::selection { background: rgba(59, 130, 246, 0.4); color: transparent; }
 
