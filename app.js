@@ -73,7 +73,8 @@ function centerCardInDeck(targetIndex) {
     
     if (cards[safeIndex]) {
         const card = cards[safeIndex];
-        const targetTop = card.offsetTop - (deck.clientHeight / 2) + (card.clientHeight / 2);
+        let targetTop = card.offsetTop - (deck.clientHeight / 2) + (card.clientHeight / 2);
+        if (currentDashMode === 'sync') targetTop += card.clientHeight;
         deck.scrollTo({ top: targetTop, behavior: 'smooth' });
     }
 }
@@ -112,8 +113,8 @@ function initializeWorkspace() {
               const start = masterTa.selectionStart;
               const end = masterTa.selectionEnd;
               const val = masterTa.value;
-              masterTa.value = val.substring(0, start) + ' / ' + val.substring(end);
-              masterTa.selectionStart = masterTa.selectionEnd = start + 3;
+              masterTa.value = val.substring(0, start) + '\u2028' + val.substring(end);
+              masterTa.selectionStart = masterTa.selectionEnd = start + 1;
               masterTa.dispatchEvent(new Event('input')); 
           }
       });
@@ -272,7 +273,7 @@ function renderMasterLayoutDecks() {
       <div class="card-body-placeholder"></div>
     </div></div>`).join('');
   
-  hl.innerHTML = subtitleData.map(b => `<div class="highlighter-line ${b.text.length > MAX_CHARS ? 'limit-exceeded' : ''}">${(b.text || '').replace(/[<>&]/g, s => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[s])) || '&#8203;'}</div>`).join('');
+  hl.innerHTML = subtitleData.map(b => `<div class="highlighter-line ${b.text.length > MAX_CHARS ? 'limit-exceeded' : ''}">${(b.text || '').replace(/[<>&]/g, s => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[s])).replace(/\u2028/g, '\n') || '&#8203;'}</div>`).join('');
   
   const engine = document.getElementById('master-editor-engine');
   if (engine) engine.style.height = `${subtitleData.length * 102}px`;
